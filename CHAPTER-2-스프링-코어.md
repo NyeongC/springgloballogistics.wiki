@@ -1,0 +1,446 @@
+# CHAPTER 2 스프링 코어
+
+###  IOC 컨테이너란 ?
+
+**IoC 컨테이너**는 스프링 프레임워크의 **심장부**로, **POJO 객체**를 **생성하고 관리**하는 역할을 합니다. 스프링에서는 **의존성 주입(DI)**을 통해 객체 간의 관계를 설정하고, 객체의 생명 주기를 관리합니다.
+
+**두 가지 종류의 IoC 컨테이너**:
+
+1.  **`BeanFactory`**: **간단한 IoC 컨테이너**로, 레이지 로딩을 지원하지만, 기능이 제한적입니다.
+    
+2.  **`ApplicationContext`**: **`BeanFactory`**를 확장한 더 강력한 IoC 컨테이너로, **이벤트 처리**, **국제화**, **빈 생명 주기 관리** 등 다양한 기능을 제공합니다.
+    
+
+현재 **스프링에서는 `ApplicationContext`**를 주로 사용합니다. `ApplicationContext`는 **스프링의 표준 IoC 컨테이너**로, **빈 관리**와 **의존성 주입**을 **편리하게** 처리할 수 있습니다.
+
+### POJO란
+**POJO**(Plain Old Java Object)는 **특별한 규약 없이** 일반적인 자바 객체를 의미합니다. **프레임워크에 종속되지 않은** 순수한 자바 클래스입니다.
+```java
+public class Car {
+    private String model;
+    private String color;
+
+    public Car(String model, String color) {
+        this.model = model;
+        this.color = color;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public String getColor() {
+        return color;
+    }
+}
+```
+
+### 빈이란?
+**빈**(Bean)은 **스프링 IoC 컨테이너**가 관리하는 **객체**입니다. 스프링에서 객체를 **빈으로 등록**하면, 스프링이 그 객체의 생명 주기를 관리하고 의존성을 주입합니다.
+
+```java
+@Component  // 스프링 빈으로 등록
+public class Car {
+    private String model;
+    private String color;
+
+    public Car(String model, String color) {
+        this.model = model;
+        this.color = color;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public String getColor() {
+        return color;
+    }
+}
+```
+### 구성 클래스란?
+**구성 클래스**는 **스프링 설정을 자바 코드로 작성하는 클래스**입니다. 이 클래스는 **스프링 IoC 컨테이너**에 **빈을 등록**하거나 **빈을 구성**하는 역할을 합니다. **`@Configuration`** 애너테이션을 사용하여 스프링에서 **자바 기반 설정**을 처리할 수 있습니다.
+
+#### **주요 특징**:
+
+-   **`@Configuration`** 애너테이션을 사용하여 스프링에 설정 클래스로 인식됩니다.
+    
+-   **`@Bean`** 애너테이션을 사용하여 빈을 **명시적으로 등록**합니다.
+    
+-   **`@ComponentScan`**을 사용하여 특정 패키지를 **스캔**하여 자동으로 빈을 등록할 수 있습니다.
+
+```java
+@Configuration  // 이 클래스는 스프링 설정 클래스
+public class AppConfig {
+
+    @Bean  // 이 메서드는 Product 객체를 빈으로 등록, 수동방식이긴 함
+    public Product product() {
+        return new Product("AAA", 2.5);
+    }
+}
+```
+>  **`@Bean` 메서드**가 **객체를 반환**하면, 해당 객체는 **스프링 IoC 컨테이너에 빈으로 등록**되며, 이 방식은 **자동 등록**이 아니라 **수동 등록** 방식임
+
+### 컴포넌트란?
+**컴포넌트**는 **스프링 IoC 컨테이너**에서 **관리되는 객체**를 의미합니다. 스프링에서는 **`@Component`** 또는 그 하위 애너테이션인 **`@Service`**, **`@Repository`**, **`@Controller`** 등을 사용하여 **클래스를 빈으로 등록**하고 **IoC 컨테이너에서 관리**합니다.
+
+-   **`@Component`**는 **일반적인 컴포넌트** 클래스를 빈으로 등록합니다.
+    
+-   **`@Service`**, **`@Repository`**, **`@Controller`**는 각각 **서비스**, **데이터 접근 객체(Dao)**, **컨트롤러** 클래스를 빈으로 등록합니다.
+```java
+package com.example.product;
+
+import org.springframework.stereotype.Component;
+
+@Component  // 이 클래스는 스프링 IoC 컨테이너에서 관리되는 빈입니다.
+public class Product {
+    private String name;
+    private double price;
+
+    public Product(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+}
+```
+
+### 컴포넌트 스캔이란?
+**컴포넌트 스캔**은 **스프링 IoC 컨테이너**가 **`@Component`** 애너테이션이 붙은 클래스를 **자동으로 스캔하여 빈으로 등록**하는 기능입니다. 스프링은 **패키지 내의 모든 클래스를 스캔**하고, **빈으로 등록**할 수 있는 클래스를 찾아 등록합니다.
+
+#### **`@ComponentScan`을 사용한 컴포넌트 스캔 활성화**
+
+`@ComponentScan` 애너테이션을 사용하여 **스캔할 패키지**를 지정할 수 있습니다.
+```java
+package com.example.config;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration  // 구성 클래스
+@ComponentScan(basePackages = "com.example.product")  // 'com.example.product' 패키지 내의 모든 컴포넌트를 스캔하여 빈으로 등록
+public class AppConfig {
+}
+```
+
+**자바 기반 설정이 아닌, XML 기반 설정도 있다(비교적 구식)**
+```xml
+<context:component-scan base-package="com.example"/>  <!-- 'com.example' 패키지 스캔 -->
+```
+
+### 의존성 주입(Dependency Injection)
+스프링에서 **의존성 주입**은 **객체 간의 관계를 외부에서 설정**하는 방식입니다. **스프링 IoC 컨테이너**가 **자동으로 객체를 생성하고, 필요한 의존 객체를 주입**하여 객체 간의 관계를 설정합니다. 이를 통해 객체는 **자신이 의존하는 다른 객체를 스프링이 관리하도록** 하며, 이를 **자동 연결(autowiring)**이라고도 합니다.
+**POJO 객체 정의 (Product.java)**
+```java
+package com.example;
+
+import org.springframework.stereotype.Component;
+
+@Component  // POJO 클래스는 스프링에서 관리하는 빈
+public class Product {
+    private String name;
+    private double price;
+
+    public Product() {
+        this.name = "Default Product";
+        this.price = 100.0;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+}
+
+```
+**다른 POJO 객체와 상호작용하는 서비스 클래스 (CarService.java)**
+```java
+package com.example;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service  // CarService는 서비스 빈으로 등록
+public class CarService {
+
+    private final Product product;
+
+    // 자동 의존성 주입 (@Autowired가 없으면, 생성자 주입 방식으로 DI)
+    @Autowired
+    public CarService(Product product) {
+        this.product = product;
+    }
+
+    // Product 정보를 출력하는 메서드
+    public void displayCarInfo() {
+        System.out.println("Car's associated product: " + product.getName());
+        System.out.println("Car's associated price: " + product.getPrice());
+    }
+}
+
+```
+스프링에서 의존성 주입(Dependency Injection, DI)은 주로 **세 가지 방식**으로 이루어집니다:
+
+1.  **생성자 주입**
+    
+2.  **세터 주입**
+    
+3.  **필드 주입**
+```java
+// 클래스 1: 생성자 주입
+    @Component
+    static class ConstructorInjection {
+        private final Product product;
+
+        @Autowired
+        public ConstructorInjection(Product product) {  // 생성자 주입
+            this.product = product;
+        }
+
+        public void displayProductInfo() {
+            System.out.println("Constructor Injection - Product: " + product.getName());
+        }
+    }
+
+    // 클래스 2: 세터 주입
+    @Component
+    static class SetterInjection {
+        private Product product;
+
+        @Autowired
+        public void setProduct(Product product) {  // 세터 주입
+            this.product = product;
+        }
+
+        public void displayProductInfo() {
+            System.out.println("Setter Injection - Product: " + product.getName());
+        }
+    }
+
+    // 클래스 3: 필드 주입
+    @Component
+    static class FieldInjection {
+        @Autowired
+        private Product product;  // 필드 주입
+
+        public void displayProductInfo() {
+            System.out.println("Field Injection - Product: " + product.getName());
+        }
+    }
+```
+
+
+### 스프링과 스프링부트와의 설정 차이
+
+#### 스프링 구성
+**메인 애플리케이션 클래스 (Main.java)**
+```java
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class Main {
+    public static void main(String[] args) {
+        // 애플리케이션 컨텍스트 초기화 (구성 클래스(AppConfig)를 사용하여 설정)
+        ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+
+        // 'product' 빈을 가져오기 (자동으로 등록된 빈을 사용)
+        Product product = context.getBean(Product.class);
+        System.out.println("Product Name: " + product.getName());
+        System.out.println("Product Price: " + product.getPrice());
+
+        // 'carService' 빈을 가져오기 (자동으로 등록된 서비스 클래스 사용)
+        CarService carService = context.getBean(CarService.class);
+        carService.displayCarInfo();
+    }
+}
+```
+**애플리케이션 구성 클래스 (AppConfig.java)**
+```java
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration  // 스프링 설정 클래스
+@ComponentScan(basePackages = "com.example")  // 패키지 내 모든 @Component 애너테이션이 붙은 클래스를 자동으로 스캔하여 빈으로 등록
+public class AppConfig {
+}
+```
+**컴포넌트 클래스 (Product.java)**
+```java
+package com.example;
+
+import org.springframework.stereotype.Component;
+
+@Component  // 이 클래스는 스프링 IoC 컨테이너에서 관리되는 빈
+public class Product {
+    private String name;
+    private double price;
+
+    // 생성자
+    public Product() {
+        this.name = "Default Product";
+        this.price = 100.0;
+    }
+
+    // Getter
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+}
+
+```
+**서비스 클래스 (CarService.java)**
+```java
+package com.example;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service  // 이 클래스는 스프링 IoC 컨테이너에서 관리되는 서비스 빈
+public class CarService {
+
+    private final Product product;
+
+    // 생성자 주입을 통해 의존성 주입
+    @Autowired
+    public CarService(Product product) {
+        this.product = product;
+    }
+
+    // Car 정보를 출력하는 메서드
+    public void displayCarInfo() {
+        System.out.println("Car's associated product: " + product.getName());
+        System.out.println("Car's associated price: " + product.getPrice());
+    }
+}
+
+```
+
+#### 스프링부트 구성
+**메인 클래스 (Main.java)**
+```java
+package com.example;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+
+@SpringBootApplication  // 스프링 부트 애플리케이션 시작점
+public class Main {
+    public static void main(String[] args) {
+        // 애플리케이션 컨텍스트 생성 및 실행
+        ApplicationContext context = SpringApplication.run(Main.class, args);
+
+        // 'Product' 빈을 가져오기
+        Product product = context.getBean(Product.class);  // Product 빈 가져오기
+        System.out.println("Product Name: " + product.getName());
+        System.out.println("Product Price: " + product.getPrice());
+
+        // 'CarService' 빈을 가져오기
+        CarService carService = context.getBean(CarService.class);  // CarService 빈 가져오기
+        carService.displayCarInfo();  // 서비스 메서드 실행
+    }
+}
+
+```
+**`Product` 클래스 (컴포넌트)**
+```java
+package com.example;
+
+import org.springframework.stereotype.Component;
+
+@Component  // 이 클래스는 스프링 IoC 컨테이너에서 관리되는 빈
+public class Product {
+    private String name;
+    private double price;
+
+    // 생성자
+    public Product() {
+        this.name = "Default Product";
+        this.price = 100.0;
+    }
+
+    // Getter
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+}
+
+```
+**`CarService` 클래스 (서비스)**
+```java
+package com.example;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service  // 이 클래스는 스프링 IoC 컨테이너에서 관리되는 서비스 빈
+public class CarService {
+
+    private final Product product;
+
+    // 생성자 주입을 통한 의존성 주입
+    @Autowired
+    public CarService(Product product) {
+        this.product = product;
+    }
+
+    // Car 정보를 출력하는 메서드
+    public void displayCarInfo() {
+        System.out.println("Car's associated product: " + product.getName());
+        System.out.println("Car's associated price: " + product.getPrice());
+    }
+}
+
+```
+```java
+```
+
+### 1. `@Primary`와 `@Qualifier` 명시하기
+- **`@Primary`**: 여러 빈이 있을 때 **기본 빈**을 지정할 때 사용합니다. 주입 시 명시적으로 지정하지 않으면 **기본 빈**을 사용합니다.
+- **`@Qualifier`**: 여러 빈이 있을 때 **특정 빈**을 지정하여 주입할 때 사용합니다.
+
+### 2. 임포트 인젝션 리소스
+- **`@Import`**를 사용하여 **다른 설정 클래스**나 **구성 파일을 임포트**할 수 있습니다.
+- 이를 통해 여러 설정 클래스를 **하나로 묶어서** 관리할 수 있습니다.
+
+### 3. 스코프와 생명 주기 설명하기
+- **빈의 스코프**는 빈이 **어떻게 생성되고 관리**되는지를 정의합니다. 주요 스코프는 **싱글톤**, **프로토타입**, **리퀘스트**, **세션** 등이 있습니다.
+- **생명 주기**: 빈이 생성되고, 의존성을 주입받고, 소멸되는 과정을 관리합니다. **`@PostConstruct`**로 초기화 후 작업을 할 수 있고, **`@PreDestroy`**로 소멸 전 작업을 할 수 있습니다.
+
+### 4. 외부 리소스 사용하기
+- **`@Value`**를 사용하여 **프로퍼티 파일**이나 **외부 리소스**에서 값을 읽어와 **빈에 주입**할 수 있습니다.
+- **`@PropertySource`**를 사용하여 외부 프로퍼티 파일을 **스프링 환경 설정**에 추가할 수 있습니다.
+
+### 5. 다국어 지원
+- **스프링에서 다국어를 지원**하려면 **`ResourceBundleMessageSource`**를 사용하여 여러 언어로 된 메시지를 관리할 수 있습니다.
+- **`@MessageSource`**를 통해 다국어 리소스를 가져와 메시지를 처리할 수 있습니다.
+
+### 6. `@Lazy` 느긋한 초기화
+- **`@Lazy`**를 사용하면 **빈을 지연 초기화**할 수 있습니다. 즉, 해당 빈은 실제로 사용될 때 초기화됩니다.
+- 주로 성능 최적화나 초기화 시점이 중요한 경우 사용됩니다.
+
+### 7. `@Profile`
+- **`@Profile`**은 **빈을 특정 환경**에서만 활성화할 때 사용됩니다. 예를 들어, **개발 환경**과 **배포 환경**에 따라 다른 빈을 사용할 수 있습니다.
+- 프로파일을 설정하여 특정 환경에서만 빈이 생성되도록 할 수 있습니다.
+
+### 8. `@Aspect`와 AOP
+- **`@Aspect`**는 **애스팩트 지향 프로그래밍(AOP)**을 사용하여, 비즈니스 로직에 **사전/사후 처리**를 할 수 있게 해줍니다.
+- **@Before**, **@After** 등의 애너테이션을 사용하여 메서드 실행 전후로 **로직을 삽입**할 수 있습니다.
